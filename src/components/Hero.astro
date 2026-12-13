@@ -20,6 +20,10 @@ const {
 
 <section class="hero-copy hero-photo-panel" aria-labelledby="hero-title">
   <div class="hero-intro">
+    <!-- Ambient exception (docs/MOTION.md rule 9): a decorative full-width wave drawn by public/hero-wave.js. -->
+    <div class="hero-wave">
+      <canvas aria-hidden="true"></canvas>
+    </div>
     <figure class="hero-portrait-frame">
       <Image
         src={profileAboutImage}
@@ -42,13 +46,13 @@ const {
 
   <div class="grid-tags hero-tags" aria-label="Categories">
     {categories.map((category) => (
-      <span>
-        <span class="tag-dot" aria-hidden="true"></span>
-        {category}
-      </span>
+      <span>{category}</span>
     ))}
+    <div class="tag-glide" aria-hidden="true"></div>
   </div>
 </section>
+
+<script is:inline type="module" src="/hero-wave.js?v=17791834"></script>
 
 <style>
   .hero-copy {
@@ -116,9 +120,169 @@ const {
     margin-top: 0;
   }
 
+  /* The wave spans the full viewport width behind the hero copy. Canvas drawing never moves content. */
+  .hero-wave {
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    pointer-events: none;
+  }
+
+  .hero-wave canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-wave:not(.is-rendered) canvas {
+    display: none;
+  }
+
+  /* Only visitors without scripts download the still artwork. */
+  @media (scripting: none) {
+    .hero-wave {
+      z-index: -1;
+      background: url('/hero-wave.png') center / auto 100% repeat-x;
+      mix-blend-mode: screen;
+    }
+
+    :global(html[data-theme='light']) .hero-wave {
+      mix-blend-mode: multiply;
+      filter: invert(1) hue-rotate(180deg);
+    }
+  }
+
+  /* A framed, numbered tag strip. One soft band of light glides across it, 01 to 04, then rests. */
   .hero-tags {
-    margin: 0 1rem 1rem;
+    position: relative;
+    counter-reset: hero-tag;
+    display: inline-flex;
+    flex-wrap: wrap;
     justify-self: start;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    margin: 0 1rem 1rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--panel-overlay-soft);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .hero-tags > span {
+    position: relative;
+    overflow: hidden;
+    counter-increment: hero-tag;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+  }
+
+  .hero-tags > span + span {
+    border-left: 1px dashed var(--border-dashed-color);
+  }
+
+  .hero-tags > span::before {
+    content: counter(hero-tag, decimal-leading-zero);
+    color: var(--foreground-soft);
+    opacity: 0.45;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The light is one band as wide as the strip; --tag-glide draws it narrow in its middle, so the
+     same travel works at every strip width. It moves by transform only (docs/MOTION.md rule 9):
+     one pass across, then a rest off screen. The strip's own clip hides it at both ends. */
+  .tag-glide {
+    position: absolute;
+    inset: 0;
+    background: var(--tag-glide);
+    transform: translateX(-70%) skewX(-18deg);
+    pointer-events: none;
+    animation: tag-glide calc(var(--motion-ambient) * 4) var(--motion-glide) infinite;
+  }
+
+  /* A quick glint of the same light, for a tag under a mouse pointer. */
+  .hero-tags > span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--tag-glide);
+    transform: translateX(-80%) skewX(-18deg);
+    pointer-events: none;
+  }
+
+  @keyframes tag-glide {
+    0% { transform: translateX(-70%) skewX(-18deg); }
+    55%, 100% { transform: translateX(70%) skewX(-18deg); }
+  }
+
+  @keyframes tag-glint {
+    from { transform: translateX(-80%) skewX(-18deg); }
+    to { transform: translateX(80%) skewX(-18deg); }
+  }
+
+  /* Hover only hides the strip light and never changes its animation, so it never restarts mid-pass. */
+  @media (hover: hover) {
+    .hero-tags > span:hover::after {
+      animation: tag-glint var(--motion-ambient) var(--motion-glide) infinite;
+    }
+
+    .hero-tags:hover .tag-glide {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tag-glide,
+    .hero-tags > span::after {
+      animation: none;
+    }
+  }
+
+  /* The hover rule outranks the one above, so a hovered tag needs its own stop. */
+  @media (hover: hover) and (prefers-reduced-motion: reduce) {
+    .hero-tags > span:hover::after {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .hero-tags {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      max-width: calc(100% - 1.5rem);
+    }
+
+    .hero-tags > span {
+      gap: 0.5rem;
+      padding: 0.65rem 0.8rem;
+    }
+
+    /* Two columns: only the right column keeps its dashed left edge. */
+    .hero-tags > span + span:nth-child(odd) {
+      border-left: none;
+    }
+
+    .hero-tags > span:nth-child(n + 3) {
+      border-top: 1px dashed var(--border-dashed-color);
+    }
+  }
+
+  /* Narrow phones: drop the numbers so each label stays on one line. */
+  @media (max-width: 460px) {
+    .hero-tags > span {
+      gap: 0.4rem;
+      padding: 0.6rem 0.55rem;
+      letter-spacing: 0.07em;
+    }
+
+    .hero-tags > span::before {
+      display: none;
+    }
   }
 
   @media (min-width: 720px) {
@@ -146,26 +310,6 @@ const {
 
     .hero-tags {
       margin: 0 0.75rem 0.75rem;
-      display: grid;
-      grid-template-columns: repeat(2, auto);
-      width: fit-content;
-      border-left: none;
-      border-right: none;
-    }
-
-    /* Reset the flex-based separator — doesn't work correctly when wrapping */
-    .hero-tags > span + span {
-      border-left: none;
-    }
-
-    /* Column separator: even items (col 2) */
-    .hero-tags > span:nth-child(even) {
-      border-left: none;
-    }
-
-    /* Row separator: second row items */
-    .hero-tags > span:nth-child(n + 3) {
-      border-top: none;
     }
   }
 </style>
