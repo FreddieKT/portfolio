@@ -162,9 +162,12 @@ assert.deepEqual(gsapImports, [], `gsap imported outside the interaction allowli
 assert.ok(existsSync(join(root, 'src/components/ProjectAccordion.astro')), 'homepage projects accordion component is missing');
 const projectAccordion = read('src/components/ProjectAccordion.astro');
 assert.match(index, /<ProjectAccordion\b/, 'homepage projects should render as an accordion');
+assert.doesNotMatch(index, /<ProjectAccordion\b[^>]*\bopen=/, 'no row opens by itself on load: an open row looks already clicked');
 assert.doesNotMatch(index, /<ProjectCard\b/, 'homepage should not use the plain project link rows');
 assert.match(projectAccordion, /<details[^>]*\bname="projects"/, 'accordion rows must share one details name so only one opens at a time');
 assert.match(projectAccordion, /<summary[\s\S]*project\.title[\s\S]*<\/summary>/, 'each accordion row summary should show the project title');
+assert.doesNotMatch(projectAccordion, /\.acc\[open\]\s*\{[^}]*background/, 'an open row must not look pressed: the tint is only for hover, focus and touch press');
+assert.match(projectAccordion, /\.acc\[open\]\s*\{[^}]*box-shadow:\s*inset 2px 0 0 var\(--accent\)/, 'an open row is marked by a thin accent line on its left edge');
 assert.match(projectAccordion, /project\.summary/, 'open rows should show the real project summary');
 assert.match(projectAccordion, /href=\{`\/labs\/\$\{project\.slug\}`\}/, 'each open row should link to its lab page');
 assert.match(read('src/pages/labs/index.astro'), /<ProjectCard\b/, 'the labs index should keep the plain project link rows');
