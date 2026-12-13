@@ -38,7 +38,7 @@ import { projects } from '../data/projects';
         <section id="work" class="section-panel frame" aria-labelledby="work-title">
           <SectionLabel id="work-title">Projects & Experiments</SectionLabel>
           <ul class="project-list" aria-label="Projects">
-            {projects.map((project, i) => <ProjectAccordion project={project} open={i === 0} />)}
+            {projects.map((project) => <ProjectAccordion project={project} />)}
           </ul>
           <a class="section-pointer" href="/labs">Browse labs →</a>
         </section>

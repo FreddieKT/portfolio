@@ -41,12 +41,9 @@ const { project, open = false } = Astro.props;
     border-top: 1px dashed var(--border-dashed-color);
   }
 
-  .acc {
-    transition: background var(--motion-fast) var(--motion-ease);
-  }
-
+  /* An open row keeps the page background, so it never looks pressed. A thin accent line marks it. */
   .acc[open] {
-    background: var(--accent-soft);
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 
   .acc-head {
@@ -76,7 +73,7 @@ const { project, open = false } = Astro.props;
   }
 
   @media (hover: hover) {
-    .acc:not([open]) .acc-head:hover {
+    .acc-head:hover {
       background: var(--accent-soft);
     }
 
