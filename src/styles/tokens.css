@@ -34,6 +34,7 @@
 
   --accent: #60a5fa;
   --accent-strong: #93c5fd;
+  --tag-glide: linear-gradient(90deg, transparent 39%, rgba(207, 232, 255, 0.06) 43.8%, rgba(207, 232, 255, 0.22) 48.2%, rgba(207, 232, 255, 0.3) 50%, rgba(207, 232, 255, 0.22) 51.8%, rgba(207, 232, 255, 0.06) 56.2%, transparent 61%); /* pale sheen that glides across the hero tags (docs/MOTION.md rule 9) */
   --accent-soft: rgba(96, 165, 250, 0.14);
   --success: #56c97b;
   --success-soft: rgba(86, 201, 123, 0.15);
@@ -86,7 +87,9 @@
   --motion-fast: 150ms;
   --motion-base: 200ms;
   --motion-slow: 300ms; /* layout changes driven by GSAP Flip (src/scripts/motion.ts) */
+  --motion-ambient: 0.8s; /* one hover glint on a hero tag; the strip glide takes four (docs/MOTION.md rule 9) */
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-glide: cubic-bezier(0.37, 0, 0.63, 1); /* soft in-out curve for the hero tag light (rule 9) */
 
   /* Visible height of the stuck header (Header.astro); sticky and anchor offsets sit below it. */
   --header-stuck: 4.25rem;
@@ -122,6 +125,7 @@
 
   --accent: #2563eb;
   --accent-strong: #1d4ed8;
+  --tag-glide: linear-gradient(90deg, transparent 40%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.09) 44%, rgba(255, 255, 255, 0.29) 46%, rgba(255, 255, 255, 0.57) 48%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0.57) 52%, rgba(255, 255, 255, 0.29) 54%, rgba(255, 255, 255, 0.09) 56%, rgba(255, 255, 255, 0.02) 58%, transparent 60%), linear-gradient(90deg, transparent 32%, rgba(0, 0, 0, 0.008) 38%, rgba(0, 0, 0, 0.029) 44%, rgba(0, 0, 0, 0.045) 50%, rgba(0, 0, 0, 0.029) 56%, rgba(0, 0, 0, 0.008) 62%, transparent 68%); /* colourless glare: white with a faint grey body */
   --accent-soft: rgba(37, 99, 235, 0.1);
   --success: #16803c;
   --success-soft: rgba(22, 128, 60, 0.12);
@@ -163,6 +167,7 @@
 
     --accent: #2563eb;
     --accent-strong: #1d4ed8;
+    --tag-glide: linear-gradient(90deg, transparent 40%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.09) 44%, rgba(255, 255, 255, 0.29) 46%, rgba(255, 255, 255, 0.57) 48%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0.57) 52%, rgba(255, 255, 255, 0.29) 54%, rgba(255, 255, 255, 0.09) 56%, rgba(255, 255, 255, 0.02) 58%, transparent 60%), linear-gradient(90deg, transparent 32%, rgba(0, 0, 0, 0.008) 38%, rgba(0, 0, 0, 0.029) 44%, rgba(0, 0, 0, 0.045) 50%, rgba(0, 0, 0, 0.029) 56%, rgba(0, 0, 0, 0.008) 62%, transparent 68%);
     --accent-soft: rgba(37, 99, 235, 0.1);
     --success: #16803c;
     --success-soft: rgba(22, 128, 60, 0.12);

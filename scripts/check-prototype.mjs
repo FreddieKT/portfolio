@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -156,5 +156,72 @@ assert.deepEqual(ungatedHover, [], `:hover outside @media (hover: hover): ${unga
 const gsapAllowed = ['src/scripts/motion.ts', 'src/pages/about.astro'];
 const gsapImports = sourceFiles.filter((file) => /from ['"]gsap/.test(read(file)) && !gsapAllowed.includes(file));
 assert.deepEqual(gsapImports, [], `gsap imported outside the interaction allowlist: ${gsapImports.join(', ')}`);
+
+// Homepage projects are an accordion: one row open at a time, each open row links to its lab.
+// The /labs index keeps the plain link rows.
+assert.ok(existsSync(join(root, 'src/components/ProjectAccordion.astro')), 'homepage projects accordion component is missing');
+const projectAccordion = read('src/components/ProjectAccordion.astro');
+assert.match(index, /<ProjectAccordion\b/, 'homepage projects should render as an accordion');
+assert.doesNotMatch(index, /<ProjectCard\b/, 'homepage should not use the plain project link rows');
+assert.match(projectAccordion, /<details[^>]*\bname="projects"/, 'accordion rows must share one details name so only one opens at a time');
+assert.match(projectAccordion, /<summary[\s\S]*project\.title[\s\S]*<\/summary>/, 'each accordion row summary should show the project title');
+assert.match(projectAccordion, /project\.summary/, 'open rows should show the real project summary');
+assert.match(projectAccordion, /href=\{`\/labs\/\$\{project\.slug\}`\}/, 'each open row should link to its lab page');
+assert.match(read('src/pages/labs/index.astro'), /<ProjectCard\b/, 'the labs index should keep the plain project link rows');
+
+// Markers: section labels read as [ LABEL ], and no page draws small circle markers.
+const ruleBody = (css, selector) => [...css.matchAll(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'g'))].map((match) => match[1]).join('\n');
+assert.match(ruleBody(globalCss, '.section-label::before'), /content:\s*["']\[["']/, 'section labels should open with a [ bracket');
+assert.match(ruleBody(globalCss, '.section-label::after'), /content:\s*["']\]["']/, 'section labels should close with a ] bracket');
+assert.doesNotMatch(ruleBody(globalCss, '.section-label::before'), /border-radius/, 'section label marker should not be a ring');
+const dotMarkupFiles = sourceFiles.filter((file) => file.endsWith('.astro') && /class=["'][^"']*\b[a-z]+-dot\b/.test(read(file)));
+assert.deepEqual(dotMarkupFiles, [], `circle dot markers still rendered in: ${dotMarkupFiles.join(', ')}`);
+const ringMarkerFiles = sourceFiles.filter((file) => /(stack-tag|timeline-units[^{]*li)::before\s*\{[^}]*border-radius:\s*999px/.test(read(file)));
+assert.deepEqual(ringMarkerFiles, [], `ring-shaped list markers still drawn in: ${ringMarkerFiles.join(', ')}`);
+
+// Hero: a full-width particle wave behind the copy with a pause control, and a framed, numbered
+// tag strip whose highlight steps through the tags. This is the one ambient exception in docs/MOTION.md.
+assert.match(hero, /<div class="hero-wave">\s*<canvas aria-hidden="true"><\/canvas>/, 'hero needs the decorative wave canvas, hidden from screen readers');
+assert.doesNotMatch(hero, /wave-switch|is-paused|--hit-/, 'the hero has no pause button or hidden click target');
+assert.match(hero, /<script is:inline type="module" src="\/hero-wave\.js/, 'hero should load the wave script from public/');
+assert.ok(existsSync(join(root, 'public/hero-wave.js')), 'public/hero-wave.js is missing');
+const heroWave = read('public/hero-wave.js');
+assert.match(heroWave, /prefers-reduced-motion: reduce/, 'the wave must stay still under reduced motion');
+assert.match(heroWave, /visibilitychange/, 'the wave must stop while the tab is hidden');
+assert.doesNotMatch(heroWave, /querySelector\('button'\)|--hit-/, 'the wave script must not look for a pause button');
+assert.ok(statSync(join(root, 'public/hero-wave.js')).size <= 9 * 1024, 'the wave script must stay under 9 KB');
+assert.doesNotMatch(heroWave, /fetch\(|XMLHttpRequest|eval\(|new Function/, 'the wave script must not load or run outside code');
+assert.ok(existsSync(join(root, 'public/hero-wave.png')), 'the still wave image for no-script visitors is missing');
+assert.match(hero, /@media \(scripting: none\)[\s\S]*hero-wave\.png/, 'only no-script visitors should download the still wave image');
+assert.match(hero, /counter\(hero-tag, decimal-leading-zero\)/, 'hero tags should be numbered 01 to 04');
+assert.match(hero, /animation:[^;]*var\(--motion-ambient\)/, 'the tag highlight must take its step from the --motion-ambient token');
+// The highlight is one soft band of light that glides across the whole strip, 01 to 04, then rests; a hovered tag runs a quick glint.
+assert.match(hero, /\)\)\}\s*<div class="tag-glide" aria-hidden="true"><\/div>\s*<\/div>/, 'the strip needs one decorative light layer after its tags');
+assert.doesNotMatch(hero, /tag-beam|beam-(seq|draw|tip|fill|spin)/, 'the per-tag line is replaced by the strip glide');
+assert.match(hero, /\.hero-tags \{[^}]*position:\s*relative/, 'the light layer is placed inside the strip');
+assert.match(hero, /\.tag-glide \{[^}]*background:\s*var\(--tag-glide\)/, 'the light takes its look from the theme token');
+assert.match(hero, /\.tag-glide \{[^}]*animation:\s*tag-glide calc\(var\(--motion-ambient\) \* 4\) var\(--motion-glide\) infinite/, 'one glide takes four ambient steps and eases in and out');
+assert.match(hero, /@keyframes tag-glide \{\s*0% \{ transform: translateX\(-70%\) skewX\(-18deg\); \}\s*55%, 100% \{ transform: translateX\(70%\) skewX\(-18deg\); \}/, 'the light crosses the strip once, then rests off screen');
+assert.match(hero, /@media \(hover: hover\)\s*\{\s*\.hero-tags > span:hover::after \{[^}]*animation:[^;]*var\(--motion-ambient\)/, 'a hovered tag runs a quick glint (pointer devices only)');
+assert.match(hero, /\.hero-tags > span \{[^}]*overflow:\s*hidden/, 'the hover glint stays inside its tag');
+assert.doesNotMatch(hero, /:hover[^{}]*\.tag-glide[^{}]*\{[^}]*animation/, 'hover must never change the strip glide animation, or it restarts mid-pass');
+assert.match(hero, /prefers-reduced-motion:\s*reduce\)\s*\{\s*\.tag-glide,\s*\.hero-tags > span::after\s*\{\s*animation:\s*none/, 'the light must stop under reduced motion');
+assert.match(hero, /prefers-reduced-motion:\s*reduce\)\s*\{[^@]*span:hover::after\s*\{\s*animation:\s*none/, 'a hovered tag must not glint under reduced motion: the hover rule outranks the plain reduced-motion rule');
+assert.doesNotMatch(hero, /hero-tag-bar/, 'the old underline animation is replaced');
+assert.match(tokenCss, /--tag-glide:[\s\S]*--tag-glide:[\s\S]*--tag-glide:/, 'the light needs dark, light and system-light tokens');
+const lightGlides = [...tokenCss.matchAll(/--tag-glide:([^;]*);/g)].slice(1).map((match) => match[1]);
+assert.equal(lightGlides.length, 2, 'light and system-light each need a glare token');
+for (const glide of lightGlides) {
+  assert.doesNotMatch(glide.replace(/rgba\((255, 255, 255|0, 0, 0), [\d.]+\)/g, ''), /rgba|rgb\(|#|color-mix|hsl/, 'the light theme glare adds no colour: white and grey only');
+}
+assert.doesNotMatch(tokenCss, /--beam-(tail|head)/, 'the old line colours are gone');
+assert.match(tokenCss, /--motion-glide:\s*cubic-bezier\(0\.37, 0, 0\.63, 1\)/, 'the light eases in and out softly');
+assert.match(tokenCss, /--motion-ambient:\s*0\.8s/, 'one hover glint takes 0.8 s, and one strip glide four of them');
+assert.match(hero, /prefers-reduced-motion:\s*reduce[\s\S]*animation:\s*none/, 'the tag highlight must stop under reduced motion');
+const heroKeyframes = [...hero.matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^}]*\})*)[^}]*\}/g)].map((match) => match[1]).join('\n');
+assert.doesNotMatch(heroKeyframes, /\b(color|background|width|height|margin|gap):/, 'the ambient highlight animates transform and opacity only (docs/MOTION.md rule 3)');
+assert.doesNotMatch(heroKeyframes, /var\(/, 'keyframe values must be plain numbers: a var() in a keyframe makes the motion jump instead of gliding');
+assert.match(tokenCss, /--motion-ambient:/, 'tokens need the ambient motion step');
+assert.match(read('docs/MOTION.md'), /Ambient exception/, 'docs/MOTION.md must document the hero ambient exception');
 
 console.log('prototype checks passed');

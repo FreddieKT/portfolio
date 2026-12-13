@@ -1,6 +1,7 @@
 # Motion
 
-Calm and minimal. Motion confirms an action or joins two pages. It never decorates.
+Calm and minimal. Motion confirms an action or joins two pages. It never decorates, with one
+exception: the home hero (rule 9).
 
 ## Tokens (`src/styles/tokens.css`)
 
@@ -8,7 +9,9 @@ Calm and minimal. Motion confirms an action or joins two pages. It never decorat
 |---|---|---|
 | `--motion-fast` | 150ms | hover, focus, press: color, background, border, opacity |
 | `--motion-base` | 200ms | page crossfade, icon rotate/swap |
-| `--motion-ease` | `cubic-bezier(0.2, 0, 0, 1)` | everything |
+| `--motion-ambient` | 0.8s | one hover glint on a hero tag; the strip glide takes four (rule 9 only) |
+| `--motion-ease` | `cubic-bezier(0.2, 0, 0, 1)` | everything else |
+| `--motion-glide` | `cubic-bezier(0.37, 0, 0.63, 1)` | the hero tag light (rule 9 only) |
 
 Under `prefers-reduced-motion: reduce` the durations become 0 and view transitions are off.
 `npm test` fails on any hardcoded duration or easing outside `tokens.css`.
@@ -47,11 +50,31 @@ Under `prefers-reduced-motion: reduce` the durations become 0 and view transitio
    `prefers-contrast: more` or reduced transparency it becomes an opaque panel. Never put a
    `filter`, `opacity`, `mask` or `clip-path` on an ancestor of the header. Each of those is a
    backdrop root too.
+9. **Ambient exception: the home hero.** It is the only decorative motion on the site:
+   - A particle wave behind the hero copy (`public/hero-wave.js`, one canvas, under 9 KB). It draws
+     on its own canvas and never hides, moves or fades content. It rises in on load, sends bright
+     signals along its rows and a ripple every few seconds, lights up under a mouse pointer, and
+     ripples where a visitor presses the hero (never on a link or control). Text stays readable
+     because the dots dim near it. It batches its dots into about twenty fills a frame, runs at
+     30 fps on phones, and stops while the tab is hidden or the hero is off screen.
+   - A soft band of light (`.tag-glide`) that glides across the hero tag strip, 01 to 04, eases
+     in and out on `--motion-glide`, then rests off screen. One pass and its rest take four
+     `--motion-ambient` steps. Dark mode shows a pale sheen; light mode shows a colourless glare
+     (white with a faint grey body), so it adds no colour. Both live in the `--tag-glide` token.
+     A tag under a mouse pointer runs a quick glint of the same light every `--motion-ambient`.
+     Hover only hides the strip light and never changes its animation, so it never restarts
+     mid-pass. It moves by transform only, so it keeps to rule 3.
+
+   Both stop under `prefers-reduced-motion` (the wave draws one still frame). There is no pause
+   button: reduced motion is the only way to stop them (a known gap against WCAG 2.2.2, accepted
+   for this hero). Without scripts the hero shows the still `public/hero-wave.png`. Do not add
+   ambient motion anywhere else, and confirm on a real iPhone before merging changes to it.
 
 ## Checking
 
 - `npm test`: token-only timing, `@view-transition` present, every `:hover` gated, no `gsap` or
-  `data-animate` on the home page, and GSAP imports only from the allowlist.
+  `data-animate` on the home page, GSAP imports only from the allowlist, and the rule 9 guards
+  (reduced motion, no pause button, a 9 KB script budget, transform and opacity only).
 - `node scripts/check-motion.mjs <baseUrl>` (run against `npm run preview`): WebKit (iPhone) and
   desktop Chromium. The view transition runs, the header stays still, and content opacity never drops.
   Chromium's `isMobile` emulation skips view transitions, so it is tested at desktop size, in the new

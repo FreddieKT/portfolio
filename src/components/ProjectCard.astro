@@ -11,7 +11,6 @@ const { project } = Astro.props;
 <li class="project-row">
   <a href={`/labs/${project.slug}`} class="row-link" aria-label={`View ${project.title}`}>
     <span class="row-num">{project.index}</span>
-    <span class="row-dot" aria-hidden="true"></span>
     <span class="row-body">
       <span class="row-title">{project.title}</span>
       <span class="row-label">{project.label} · {project.category}</span>
@@ -36,7 +35,7 @@ const { project } = Astro.props;
 
   .row-link {
     display: grid;
-    grid-template-columns: 2rem 1.25rem 1fr auto 1.5rem;
+    grid-template-columns: 2rem 1fr auto 1.5rem;
     align-items: center;
     gap: 0.75rem;
     padding: 0.9rem 1rem;
@@ -54,7 +53,6 @@ const { project } = Astro.props;
       background: var(--accent-soft);
     }
 
-    .row-link:hover .row-dot { background: var(--accent); opacity: 1; }
   }
 
   .row-link:focus-visible {
@@ -68,15 +66,6 @@ const { project } = Astro.props;
     letter-spacing: 0.1em;
   }
 
-  .row-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    opacity: 0.65;
-    flex-shrink: 0;
-    transition: background var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
-  }
 
   .row-body {
     display: grid;
@@ -127,7 +116,7 @@ const { project } = Astro.props;
   @media (max-width: 600px) {
     .row-tags { display: none; }
     .row-link {
-      grid-template-columns: 2rem 1.25rem 1fr 1.5rem;
+      grid-template-columns: 2rem 1fr 1.5rem;
     }
   }
 </style>

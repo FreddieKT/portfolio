@@ -174,7 +174,6 @@ const stack = [
       <ul class="links-list">
         <li>
           <a class="link-row" href="https://github.com/FreddieKT" target="_blank" rel="noreferrer">
-            <span class="link-dot" aria-hidden="true"></span>
             <span class="link-label">GITHUB</span>
             <span class="link-value">FreddieKT</span>
             <span class="link-arrow" aria-hidden="true">↗</span>
@@ -182,7 +181,6 @@ const stack = [
         </li>
         <li>
           <a class="link-row" href="https://x.com/ktythaung" target="_blank" rel="noreferrer">
-            <span class="link-dot" aria-hidden="true"></span>
             <span class="link-label">X</span>
             <span class="link-value">@ktythaung</span>
             <span class="link-arrow" aria-hidden="true">↗</span>
@@ -190,7 +188,6 @@ const stack = [
         </li>
         <li>
           <a class="link-row" href="mailto:ktythaung@gmail.com">
-            <span class="link-dot" aria-hidden="true"></span>
             <span class="link-label">EMAIL</span>
             <span class="link-value">ktythaung@gmail.com</span>
             <span class="link-arrow" aria-hidden="true">→</span>
@@ -360,16 +357,6 @@ const stack = [
     text-transform: uppercase;
   }
 
-  .stack-tag::before {
-    content: '';
-    width: 0.45rem;
-    height: 0.45rem;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    opacity: 0.7;
-    flex-shrink: 0;
-  }
-
   .approach-text {
     display: grid;
     gap: 0.75rem;
@@ -399,25 +386,11 @@ const stack = [
     color: var(--accent);
   }
 
-  .link-row:is(:focus-visible, :active) .link-dot { background: var(--accent); opacity: 1; }
-
   @media (hover: hover) {
     .link-row:hover {
       background: var(--accent-soft);
       color: var(--accent);
     }
-
-    .link-row:hover .link-dot { background: var(--accent); opacity: 1; }
-  }
-
-  .link-dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    flex-shrink: 0;
-    opacity: 0.75;
-    transition: background var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
   }
 
   .link-label {
@@ -610,15 +583,14 @@ const stack = [
     overflow-wrap: anywhere;
   }
 
+  /* A short dash marks each unit. */
   .timeline-units li::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 0.55em;
-    width: 0.4rem;
-    height: 0.4rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
+    top: 0.8em;
+    width: 0.45rem;
+    border-top: 1px solid var(--accent);
   }
 
 

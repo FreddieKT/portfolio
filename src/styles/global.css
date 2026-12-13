@@ -120,13 +120,18 @@ h1.section-label {
   font-weight: inherit;
 }
 
+/* Section labels read as [ LABEL ]. The brackets are quieter than the words. */
+.section-label::before,
+.section-label::after {
+  opacity: 0.6;
+}
+
 .section-label::before {
-  content: '';
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 2px var(--label-inset);
+  content: '[';
+}
+
+.section-label::after {
+  content: ']';
 }
 
 .nav-pill {
@@ -221,16 +226,6 @@ h1.section-label {
 
 .grid-tags > span + span {
   border-left: none;
-}
-
-.grid-tags .tag-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  flex-shrink: 0;
-  opacity: 0.75;
 }
 
 .dashed-panel {

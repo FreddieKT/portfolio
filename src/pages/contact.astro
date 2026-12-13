@@ -23,7 +23,6 @@ const sidebarItems = [
       <ul class="contact-list">
         <li>
           <a class="contact-row" href="https://github.com/FreddieKT" target="_blank" rel="noreferrer">
-            <span class="contact-dot" aria-hidden="true"></span>
             <span class="contact-label">GITHUB</span>
             <span class="contact-value">FreddieKT</span>
             <span class="contact-arrow" aria-hidden="true">↗</span>
@@ -31,7 +30,6 @@ const sidebarItems = [
         </li>
         <li>
           <a class="contact-row" href="https://x.com/ktythaung" target="_blank" rel="noreferrer">
-            <span class="contact-dot" aria-hidden="true"></span>
             <span class="contact-label">X</span>
             <span class="contact-value">@ktythaung</span>
             <span class="contact-arrow" aria-hidden="true">↗</span>
@@ -39,7 +37,6 @@ const sidebarItems = [
         </li>
         <li>
           <a class="contact-row" href="mailto:ktythaung@gmail.com">
-            <span class="contact-dot" aria-hidden="true"></span>
             <span class="contact-label">EMAIL</span>
             <span class="contact-value">ktythaung@gmail.com</span>
             <span class="contact-arrow" aria-hidden="true">→</span>
@@ -83,23 +80,11 @@ const sidebarItems = [
   }
 
   .contact-row:is(:focus-visible, :active) { background: var(--accent-soft); }
-  .contact-row:is(:focus-visible, :active) .contact-dot { background: var(--accent); opacity: 1; }
 
   @media (hover: hover) {
     .contact-row:hover { background: var(--accent-soft); }
-    .contact-row:hover .contact-dot { background: var(--accent); opacity: 1; }
   }
 
-
-  .contact-dot {
-    transition: background var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    flex-shrink: 0;
-    opacity: 0.75;
-  }
 
   .contact-label {
     font-size: var(--text-xs);
